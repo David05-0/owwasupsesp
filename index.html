@@ -71,6 +71,22 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
 :where(#proc) dialog{border:0;border-radius:16px;border-top:6px solid var(--red);box-shadow:0 20px 60px #0006;padding:24px}:where(#proc) dialog::backdrop{background:#0b2a5b99}}
 @media print{.hero{display:none}}
 </style>
+<style>@media screen{
+#auth,#pending{display:grid;place-items:center;padding:34px 0}
+.authcard{width:min(440px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 20px 50px #0b2a5b2e;border-top:6px solid var(--gold)}
+.authcard h2{margin:6px 0}.authcard p{color:#4a5a73;margin:0 0 14px}
+.authbrand{font:700 .72rem/1 'Public Sans',Arial,sans-serif;letter-spacing:.14em;color:var(--red);margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#eaf0fa;border-radius:999px;padding:4px;margin-bottom:18px}
+.tabs button{background:transparent!important;color:var(--navy)!important;box-shadow:none!important}
+.tabs button.on{background:var(--navy)!important;color:#fff!important}
+#auth form{display:grid;gap:12px;background:none;box-shadow:none;padding:0}
+#auth label{display:grid;gap:4px;font-weight:600;font-size:.85rem}#auth input{width:100%;padding:11px}
+.link{background:transparent!important;color:var(--navy)!important;text-decoration:underline;box-shadow:none!important}
+#pmsg:not(:empty){background:#fff;border-left:4px solid var(--gold);padding:10px 14px;border-radius:8px;margin:12px 0;box-shadow:0 3px 10px #0b2a5b14}
+.st{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:700}
+.st-RECEIVED{background:#e3edff;color:#1b4fa3}.st-EVALUATION{background:#fff1cc;color:#8a5a00}.st-APPROVED{background:#d9f5e3;color:#13693a}
+.st-FOR-PROCESSING{background:#ece3ff;color:#5a2fa8}.st-CANCELLED{background:#eee;color:#555}.st-NOA-EXPIRED{background:#fde0e0;color:#a31523}
+#who{gap:10px}#who span{margin-right:auto}}</style>
 </head>
 <body data-view="apply">
 <script>document.body.dataset.view=location.hash==='#processor'?'proc':'apply'</script>
@@ -88,7 +104,18 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
 <div id="proc">
 <header><a class="back" href="#">← Application form</a><div>OWWA Cordillera Administrative Region</div><h1>Seafarers Upgrading Program: processor</h1></header>
 <main>
-<form id="login" class="tools" hidden><input type="email" id="email" placeholder="Email" autocomplete="username" required><input type="password" id="pass" placeholder="Password" autocomplete="current-password" required><input type="password" id="pass2" placeholder="Confirm password" autocomplete="new-password" hidden><button id="loginGo">Sign in</button><button type="button" id="reset" hidden>Forgot password</button></form>
+<section id="auth" hidden><div class="authcard">
+ <div class="authbrand">OWWA RWO-CAR · STAFF</div>
+ <div class="tabs"><button type="button" data-mode="in" class="on">Sign in</button><button type="button" data-mode="up">Sign up</button></div>
+ <h2 id="authTitle">Welcome back</h2><p id="authHint"></p>
+ <form id="login">
+  <label>Email<input type="email" id="email" autocomplete="username" required></label>
+  <label>Password<input type="password" id="pass" autocomplete="current-password" required></label>
+  <label id="p2row" hidden>Confirm password<input type="password" id="pass2" autocomplete="new-password"></label>
+  <button id="loginGo">Sign in</button><button type="button" id="reset" class="link" hidden>Forgot password?</button>
+ </form></div></section>
+<section id="pending" hidden><div class="authcard"><div class="authbrand">ACCOUNT CREATED</div><h2>Waiting for approval</h2><p id="pendText"></p>
+ <div class="tools"><button type="button" id="recheck">Check again</button><button type="button" id="pendOut" class="link">Sign out</button></div></div></section>
 <p id="pmsg" role="status"></p>
 <div id="app" hidden>
  <div id="who" class="tools"><span>Signed in as <b id="whoName"></b></span><button type="button" id="out">Sign out</button><button type="button" id="addStaff" hidden>Staff accounts</button></div>
@@ -257,7 +284,7 @@ function render(){
  const show=['appId','province','name','age','course','school','amount','received'];
  $('#tbl').innerHTML='<tr>'+['Application ID','Province','Name','Age','Course','School','Amount','Received','Status',''].map(h=>`<th>${h}</th>`).join('')+'</tr>'+
   all.filter(([,r])=>(!f||state(r)===f)&&[r.name,r.appId,r.school].join(' ').toLowerCase().includes(q))
-  .map(([id,r])=>`<tr>${show.map(k=>`<td>${esc(k==='age'?age(r.bday):r[k])}</td>`).join('')}<td>${state(r)}</td><td><button data-id="${esc(id)}">Open</button></td></tr>`).join('');
+  .map(([id,r])=>`<tr>${show.map(k=>`<td>${esc(k==='age'?age(r.bday):r[k])}</td>`).join('')}<td><span class="st st-${state(r).replace(/ /g,'-')}">${state(r)}</span></td><td><button data-id="${esc(id)}">Open</button></td></tr>`).join('');
  const done=new Set(Object.values(records).map(r=>r.source));
  const pending=apps.filter(a=>!done.has(a.code));
  $('#inbox').innerHTML=pending.length?`<h2>New online applications</h2>${pending.map(a=>`<p>${esc(a.data.a_first)} ${esc(a.data.a_last)}, ${esc(a.data.course)} <button data-app="${esc(a.code)}">Evaluate</button></p>`).join('')}`:'';
@@ -351,8 +378,18 @@ $('#exp').onclick=async()=>{
 
 const msg=t=>{$('#pmsg').textContent=t};
 let booted=false,signOut=()=>{};
-const showApp=email=>{$('#login').hidden=true;$('#app').hidden=false;$('#whoName').textContent=email;msg('')};
-const showLogin=setup=>{$('#app').hidden=true;$('#login').hidden=false;$('#pass2').hidden=!setup;$('#loginGo').textContent=setup?'Create account':'Sign in';$('#pass').autocomplete=setup?'new-password':'current-password'};
+let authMode='in',cloud=false,hintUp='';
+const setMode=m=>{authMode=m;const up=m==='up';
+ document.querySelectorAll('#auth .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+ $('#p2row').hidden=!up;$('#pass2').required=up;$('#loginGo').textContent=up?'Create account':'Sign in';
+ $('#authTitle').textContent=up?'Create your staff account':'Welcome back';
+ $('#authHint').textContent=up?hintUp:'Sign in with your staff email and password.';
+ $('#pass').autocomplete=up?'new-password':'current-password';$('#reset').hidden=up||!cloud;msg('')};
+$('#auth .tabs').onclick=e=>{if(e.target.dataset.mode)setMode(e.target.dataset.mode)};
+const showApp=email=>{$('#auth').hidden=$('#pending').hidden=true;$('#app').hidden=false;$('#whoName').textContent=email;msg('')};
+const showLogin=setup=>{$('#app').hidden=$('#pending').hidden=true;$('#auth').hidden=false;setMode(setup?'up':'in')};
+const showPending=email=>{$('#app').hidden=$('#auth').hidden=true;$('#pending').hidden=false;msg('');
+ $('#pendText').textContent=`${email} was created. A processor must approve this account before you can see any applications. Ask them to open Approve staff, then press Check again.`};
 $('#out').onclick=()=>signOut();
 
 // ---- Firebase mode: shared logins managed in the Firebase console (Authentication > Users) ----
@@ -362,21 +399,44 @@ async function cloudMode(){
   await loadFirebase();
   if(!firebase.apps.some(x=>x.name==='processor'))firebase.initializeApp(firebaseConfig,'processor');
   const fb=firebase.app('processor'),auth=fb.auth();
-  $('#reset').hidden=false;
-  $('#login').onsubmit=e=>{e.preventDefault();auth.signInWithEmailAndPassword($('#email').value.trim(),$('#pass').value).catch(()=>msg('Sign-in failed. Check the email and password.'))};
+  cloud=true;hintUp='New accounts must be approved by an existing processor. The very first account is approved automatically.';
+  const ERR={'auth/email-already-in-use':'That email already has an account. Use Sign in.','auth/weak-password':'Use a stronger password (8 or more characters).','auth/invalid-email':'That email address is not valid.'};
+  $('#login').onsubmit=async e=>{e.preventDefault();const em=$('#email').value.trim(),pw=$('#pass').value;
+   try{
+    if(authMode==='up'){
+     if(pw.length<8){msg('Use a password of at least 8 characters.');return}
+     if(pw!==$('#pass2').value){msg('The two passwords do not match.');return}
+     await auth.createUserWithEmailAndPassword(em,pw);
+    }else await auth.signInWithEmailAndPassword(em,pw);
+   }catch(err){msg(ERR[err.code]||(authMode==='up'?'Could not create the account.':'Sign-in failed. Check the email and password.'))}};
   $('#reset').onclick=()=>{const em=$('#email').value.trim();if(!em){msg('Type your email first, then press Forgot password.');return}
    auth.sendPasswordResetEmail(em).then(()=>msg('If that email has an account, a reset link was sent.'),()=>msg('Could not send the reset email.'))};
-  signOut=()=>auth.signOut();
-  auth.onAuthStateChanged(user=>{
+  signOut=()=>auth.signOut();$('#pendOut').onclick=signOut;
+  const listReq=async()=>{try{const v=(await db.ref('processorRequests').once('value')).val()||{};
+   $('#staffList').innerHTML=Object.entries(v).map(([uid,r])=>`<p>${esc(r.email)} <button type="button" data-ap="${esc(uid)}">Approve</button> <button type="button" data-rj="${esc(uid)}" class="link">Decline</button></p>`).join('')||'<p>No pending requests.</p>'}
+   catch{$('#staffList').innerHTML='<p>Could not load requests.</p>'}};
+  $('#addStaff').textContent='Approve staff';
+  $('#addStaff').onclick=()=>{$('#sEmail').hidden=$('#sPass').hidden=$('#sAdd').hidden=true;$('#sMsg').textContent='';$('#staffDlg').showModal();listReq()};
+  $('#sClose').onclick=()=>$('#staffDlg').close();
+  $('#staffList').onclick=async e=>{const ap=e.target.dataset.ap,rj=e.target.dataset.rj;if(!ap&&!rj)return;
+   try{if(ap)await db.ref('processors/'+ap).set(true);await db.ref('processorRequests/'+(ap||rj)).remove()}catch{$('#sMsg').textContent='Could not update that request.'}listReq()};
+  const handle=async user=>{
    if(db){db.ref('supEvaluation').off();db.ref('sespApplications').off()}
-   $('#pass').value='';
-   if(!user){records={};apps=[];showLogin(false);msg('');return}
-   showApp(user.email);
+   $('#pass').value=$('#pass2').value='';
+   if(!user){records={};apps=[];$('#addStaff').hidden=true;showLogin(false);return}
    db=fb.database();
+   let ok=false;
+   try{ok=(await db.ref('processors/'+user.uid).once('value')).val()===true}catch{}
+   if(!ok){try{await db.ref('processors/'+user.uid).set(true);ok=true}catch{}}   // allowed only for the very first account
+   if(!ok){try{await db.ref('processorRequests/'+user.uid).set({email:user.email,at:new Date().toISOString()})}catch{}
+    showPending(user.email);return}
+   showApp(user.email);$('#addStaff').hidden=false;
    const fail=()=>msg('This account does not have processor access.');
    db.ref('supEvaluation').on('value',s=>{records=s.val()||{};render()},fail);
    db.ref('sespApplications').on('value',s=>{apps=Object.values(s.val()||{}).flatMap(u=>Object.values(u)).filter(a=>a.data?.program.includes('SUP'));render()},fail);
-  });
+  };
+  $('#recheck').onclick=()=>handle(auth.currentUser);
+  auth.onAuthStateChanged(handle);
  }catch{msg('Could not connect. Check your internet connection and reload.')}
 }
 
@@ -387,6 +447,7 @@ function localMode(){
  const hash=async(pw,salt)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
   return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(salt),iterations:150000,hash:'SHA-256'},k,256))};
  const make=async pw=>{const salt=b64(crypto.getRandomValues(new Uint8Array(16)));return {salt,hash:await hash(pw,salt)}};
+ hintUp='Local mode: accounts are stored in this browser only.';
  const NOTE='Local mode: accounts and records stay in this browser only. Add the Firebase config for shared logins.';
  let me='';
  const enter=email=>{me=email;sessionStorage.setItem('supUser',email);try{records=JSON.parse(localStorage.getItem('supRecords'))||{}}catch{records={}}
@@ -396,9 +457,10 @@ function localMode(){
  $('#login').onsubmit=async e=>{e.preventDefault();
   if(!window.crypto||!crypto.subtle){msg('Local accounts need a secure page (https or localhost).');return}
   const email=$('#email').value.trim().toLowerCase(),pw=$('#pass').value,all=staff();
-  if(!Object.keys(all).length){
+  if(authMode==='up'){
    if(pw.length<8){msg('Use a password of at least 8 characters.');return}
    if(pw!==$('#pass2').value){msg('The two passwords do not match.');return}
+   if(all[email]){msg('That email already has an account. Use Sign in.');return}
    all[email]=await make(pw);save2(all);$('#pass').value=$('#pass2').value='';enter(email);return}
   const a=all[email];
   if(!a||await hash(pw,a.salt)!==a.hash){msg('Sign-in failed. Check the email and password.');return}
