@@ -86,7 +86,7 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
 .st{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:700}
 .st-RECEIVED{background:#e3edff;color:#1b4fa3}.st-EVALUATION{background:#fff1cc;color:#8a5a00}.st-APPROVED{background:#d9f5e3;color:#13693a}
 .st-FOR-PROCESSING{background:#ece3ff;color:#5a2fa8}.st-CANCELLED{background:#eee;color:#555}.st-NOA-EXPIRED{background:#fde0e0;color:#a31523}
-#who{gap:10px}#who span{margin-right:auto}}</style>
+#who{gap:10px}#who span{margin-right:auto}}@media print{body,body[data-view]{background:#fff!important}}</style>
 </head>
 <body data-view="apply">
 <script>document.body.dataset.view=location.hash==='#processor'?'proc':'apply'</script>
@@ -122,13 +122,13 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
  <div id="inbox"></div>
  <h2>SUP evaluation</h2>
  <div class="tools"><input id="q" placeholder="Search name, ID or school"><select id="filter"></select>
-  <button id="add">Add record</button><label class="btn">Import Excel<input id="imp" type="file" accept=".xlsx" hidden></label><button id="exp">Export Excel</button><button id="prn">Print evaluation form</button></div>
+  <button id="add">Add record</button><label class="btn">Import Excel<input id="imp" type="file" accept=".xlsx" hidden></label><button id="exp">Export Excel</button><button id="prn">Print evaluation list</button></div>
  <div id="counts" class="tools"></div>
  <div class="scroll"><table id="tbl"></table></div>
 </div>
 </main>
 <dialog id="dlg"><form method="dialog" id="edit"><h3>Evaluation record</h3><div class="grid" id="fields"></div><div id="docs"></div>
-<div class="tools"><button value="save">Save</button><button value="noa">Save and print NOA</button><button value="cancel" formnovalidate>Close</button></div></form></dialog>
+<div class="tools"><button value="save">Save</button><button value="eval">Save and print evaluation</button><button value="noa">Save and print NOA</button><button value="cancel" formnovalidate>Close</button></div></form></dialog>
 <dialog id="staffDlg"><h3>Staff accounts</h3><div id="staffList"></div><div class="tools"><input id="sEmail" type="email" placeholder="Email"><input id="sPass" type="password" placeholder="Password (8+ characters)" autocomplete="new-password"><button type="button" id="sAdd">Add account</button><button type="button" id="sClose">Close</button></div><p id="sMsg" role="status"></p></dialog>
 <div id="noa"></div>
 </div>
@@ -253,11 +253,12 @@ let xlsxLoad;
 const needXLSX=()=>window.XLSX?Promise.resolve():(xlsxLoad=xlsxLoad||loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').catch(()=>{xlsxLoad=null;throw new Error('Could not load the Excel library. Check your internet connection.')}));
 // Clear the print layout afterwards so its page size cannot leak into the next print.
 addEventListener('afterprint',()=>{document.getElementById('noa').innerHTML=''});
-const DIRECTOR='DINA C. PONCIANO';
+const DIRECTOR='DINA C. PONCIANO',ETU='DENVER S. PASIGON',OWWO='MARGIE F. UNGSON';
 
 // Same order as columns B to W of the SUP evaluation sheet
 const COLS=[['province','Province'],['appId','Application ID'],['name','Name of scholar (first middle last)'],['age','Age'],['sex','Sex'],['bday','Birth date'],['rel','Relationship to OFW'],['ofw','Name of OFW'],['cat','Category'],['jobsite','Jobsite'],['position','Position'],['address','Address'],['contact','Contact number'],['course','Course'],['duration','Course duration'],['school','School'],['schoolAddr','Address of school'],['amount','Amount'],['received','Date received'],['orNo','OR number'],['paid','Date of payment'],['status','Status']];
-const EXTRA=[['noaDate','NOA date issued']];
+const EXTRA=[['noaDate','NOA date issued'],['citizenship','Citizenship'],['coverage','Coverage (contract duration)'],['remarks','Note / remarks'],['eligible','Evaluation result'],['prevSup','Previous SUP availment']];
+const OPTS={get status(){return STATUS},get province(){return PROV},eligible:['ELIGIBLE','NOT ELIGIBLE'],prevSup:['WITHOUT PREVIOUS SUP AVAILMENT','WITH PREVIOUS SUP AVAILMENT']};
 const DATES=['bday','received','paid','noaDate'];
 const STATUS=['RECEIVED','EVALUATION','APPROVED','FOR PROCESSING','CANCELLED','NOA EXPIRED'];
 const PROV=['ABRA','APAYAO','BAGUIO','BENGUET','IFUGAO','KALINGA','MOUNTAIN PROVINCE'];
@@ -294,12 +295,12 @@ function fromApp(a){
  return {source:a.code,appId:nextId(),province:PROV.find(p=>up(d.a_addr).includes(p))||'',name:[d.a_first,d.a_middle,d.a_last,d.a_suffix].map(up).filter(Boolean).join(' '),
   sex:(d.a_sex||'')[0],bday:d.a_bday,rel:up(d.rel),ofw:[d.o_first,d.o_middle,d.o_last,d.o_suffix].map(up).filter(Boolean).join(' '),cat:d.base==='Sea based'?'SB':'LB',
   jobsite:up(d.jobsite),position:up(d.rank),address:up(d.a_addr),contact:d.a_tel,course:up(d.course),duration:up(d.courselen||d.length),school:up(d.school),amount:d.fee,
-  received:iso(new Date(a.submittedAt)),orNo:d.or1,paid:d.ordate1,status:'EVALUATION'};
+  citizenship:'FILIPINO',coverage:up(d.b77),received:iso(new Date(a.submittedAt)),orNo:d.or1,paid:d.ordate1,status:'EVALUATION'};
 }
 function open(id,r){
  editing={id,r};
  $('#fields').innerHTML=[...COLS,...EXTRA].filter(([k])=>k!=='age').map(([k,l])=>{
-  const list=k==='status'?STATUS:k==='province'?PROV:null;
+  const list=OPTS[k]||null;
   return `<label>${l}${list?`<select name="${k}"><option></option>${list.map(o=>`<option ${r[k]===o?'selected':''}>${o}</option>`).join('')}</select>`
    :`<input name="${k}" type="${DATES.includes(k)?'date':k==='amount'?'number':'text'}" step="0.01" value="${esc(r[k])}">`}</label>`}).join('');
  const a=apps.find(x=>x.code===r.source);
@@ -308,6 +309,42 @@ function open(id,r){
  if(a&&a.uid&&db){$('#docs').innerHTML='<p>Loading uploaded requirements...</p>';
   db.ref(`sespFiles/${a.uid}/${a.code}`).once('value').then(x=>{if(editing.id===id)showDocs({...(a.files||{}),...(x.val()||{})})},()=>{$('#docs').innerHTML='<p>Could not load the uploads.</p>'})}
  $('#dlg').showModal();
+}
+function printEval(r){
+ const X=c=>c?'[ X ]':'[&nbsp;&nbsp;&nbsp;]',rel=(r.rel||'').toUpperCase(),self=rel==='SELF';
+ const child=['SON','DAUGHTER'].includes(rel),sib=rel==='SIBLING',sp=rel==='SPOUSE';
+ const eligible=r.eligible!=='NOT ELIGIBLE',withPrev=r.prevSup==='WITH PREVIOUS SUP AVAILMENT';
+ const dmy=d=>d?d.split('-').reverse().join('/'):'',money=Number(r.amount)?Number(r.amount).toLocaleString('en-PH',{minimumFractionDigits:2}):'';
+ const row=(l,v)=>`<div class="r"><b>${l}</b><span>${esc(v)}</span></div>`;
+ const ck=(c,t,pad)=>`<div class="ck" style="padding-left:${pad||0}px"><i>${X(c)}</i><span>${t}</span></div>`;
+ const intro=self?`Applicant is the OFW who wants to acquire skills on <b>${esc(r.course)}</b> for skills upgrading. He is scheduled to go back on board after his training.`
+  :`Applicant is the ${esc(rel.toLowerCase())} of OFW <b>${esc(r.ofw)}</b> who wants to acquire skills on <b>${esc(r.course)}</b> for skills upgrading.`;
+ $('#noa').innerHTML=`<style>@page{size:612pt 936pt;margin:12mm 10mm}
+ #noa .ef{font:9pt/1.35 Arial,sans-serif;border:1px solid #000;color:#000}#noa .ef .t{text-align:center;padding:1px;border-bottom:1px solid #000}
+ #noa .ef .two{display:grid;grid-template-columns:46% 54%}#noa .ef .two>div{padding:5px 8px}#noa .ef .two>div+div{border-left:1px solid #000}
+ #noa .ef .r{display:flex;gap:6px;margin:5px 0}#noa .ef .r b{flex:0 0 38%}#noa .ef .r span{text-decoration:underline}
+ #noa .ef .h{border-top:1px solid #000;border-bottom:1px solid #000;text-align:center;font-weight:bold;margin:6px -8px 4px}
+ #noa .ef .sec{border-top:1px solid #000;padding:4px 8px}#noa .ef .ck{display:flex;gap:8px;margin:1px 0}#noa .ef .ck i{font-style:normal;font-weight:bold;white-space:nowrap}
+ #noa .ef .sig{text-align:center;margin-top:34px}#noa .ef .sig b{text-decoration:underline}</style>
+ <div class="ef"><div class="t">Department of Migrant Workers</div><div class="t"><b>OVERSEAS WORKERS WELFARE ADMINISTRATION</b></div><div class="t">OWWA EDUCATION AND TRAINING PROGRAMS</div>
+ <div class="t" style="display:grid;grid-template-columns:1fr 1fr"><b>EVALUATION FORM</b><span style="text-decoration:underline">${esc(r.appId)}</span></div>
+ <div class="two"><div>${row('Name:',r.name)}${row('Sex:',r.sex)}${row('Address:',r.address)}${row('Preferred School:',r.school)}${row('Preferred Course:',r.course)}${row('Amount:',money)}${row('Course Duration:',r.duration)}
+  <div class="h">GENERAL REQUIREMENTS</div>${ck(1,'Application Form')}${ck(1,'2x2 Pictures (3 copies)')}${ck(1,'Proof of OWWA membership<br>(OR of OWWA contribution)')}${ck(1,'Passport, Visa / Work Permit,<br>Authenticated employment contract')}</div>
+  <div>${row('Citizenship:',r.citizenship||'FILIPINO')}${row('Relationship to OFW:',rel)}${row('Birth Date:',dmy(r.bday))}${row('Age:',age(r.bday))}${row('Contact number:',r.contact)}
+  <div class="h">REMARKS</div>${row('OWWA OR Number:',r.orNo)}${row('Date of Payment:',dmy(r.paid))}${row('Coverage:',r.coverage)}${row('Jobsite:',r.jobsite)}${row('OFW:',r.ofw)}${row('Work Position:',r.position)}${row('Note:',r.remarks||'ACTIVE OWWA MEMBERSHIP')}
+  ${row('Training:',r.course+' (with TVET program)')}${row('Registered at:',r.school)}</div></div>
+ <div class="sec"><b>A.1 ADDITIONAL REQUIREMENTS</b> <span style="float:right;margin-right:90px"><b>REMARKS</b></span><br><b>SESP/SUP</b>
+  ${ck(1,'Form 137/H.S. College Diploma')}${ck(!self,'Proof of Relationship to OWWA Member/OFW'+(self?' &nbsp; <b>SELF</b>':''))}
+  ${ck(child||sib,'Copy of Birth Certificate (NSO issued) of applicants if child/sibling of OFW;',24)}${ck(sp,'Copy of Certificate of Marriage (NSO issued) if spouse of OFW;',24)}
+  ${ck(child,'Copy of Certificate of No Marriage (PSA/NSO issued) if child of OFW;',24)}${ck(0,'Copy of Affidavit of Discrepancy on the middle name of OFW',24)}
+  ${ck(0,'Applicants Certificate (Form 3) of not having taken any post-secondary or undergraduate/college units and not recipient of any scholarship grant.')}
+  ${ck(1,'Latest Residence Certificate')}<div style="padding-left:48px">Pre-qualification and admission report issued by the training center.</div></div>
+ <div class="sec"><b>A.2 OTHER/ALTERNATIVE REQUIREMENTS:</b></div>
+ <div class="sec"><b>B. EVALUATION REPORT</b><p>${intro}</p>${ck(eligible,'Eligible (Rank among Eligible Applicant)')}${ck(!eligible,'Not Eligible')}
+  <p style="margin:10px 0 2px">E.T.U. online verification</p>${ck(!withPrev,'without previous SUP availment',16)}${ck(withPrev,'with previous SUP availment',16)}</div>
+ <div class="two" style="border-top:1px solid #000;min-height:150px"><div class="sig">EVALUATED BY:<br><br><br><b>${ETU}</b><br>ETU FOCAL</div>
+  <div>Recommending Approval:<div class="sig"><b>${OWWO}</b><br>OWWO IV</div><br>Approved by:<div class="sig"><b>${DIRECTOR}</b><br>REGIONAL DIRECTOR</div></div></div></div>`;
+ print();
 }
 function printNOA(r){
  const month=r.appId.split(' ')[1]||'',ref=`SUP CAR ${month} ${r.appId.split(' ')[0]} ${r.appId.split(' ').pop()}`;
@@ -323,7 +360,7 @@ function printNOA(r){
 }
 $('#dlg').addEventListener('close',async()=>{
  const action=$('#dlg').returnValue; $('#dlg').returnValue='';
- if(action!=='save'&&action!=='noa')return;
+ if(!['save','noa','eval'].includes(action))return;
  const r={...editing.r,...Object.fromEntries(new FormData($('#edit')))};
  let note='';
  if(action==='noa'){
@@ -332,7 +369,7 @@ $('#dlg').addEventListener('close',async()=>{
   else if(miss.length)note='NOA needs: '+miss.map(k=>COLS.find(c=>c[0]===k)[1]).join(', ');
   else r.noaDate=r.noaDate||iso(new Date());
  }
- try{await save(editing.id,r);$('#pmsg').textContent=note||'Saved.';if(action==='noa'&&!note)printNOA(r)}
+ try{await save(editing.id,r);$('#pmsg').textContent=note||'Saved.';if(action==='noa'&&!note)printNOA(r);if(action==='eval')printEval(r)}
  catch(e){$('#pmsg').textContent='Not saved: '+e.message}
 });
 $('#proc').addEventListener('click',e=>{const {id,app}=e.target.dataset;
