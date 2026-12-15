@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SESP / SUP Application Form</title>
+<title>SESP / SUP | OWWA-CAR</title>
 <!-- The form prints on 8.5x13 in; this rule is switched off while the processor is open (see the script at the end). -->
 <style id="pageApply">@page{size:612pt 936pt;margin:0}</style>
 <style>
@@ -12,7 +12,7 @@
 body{margin:0}
 body:where([data-view=apply]){background:#dde2ea;font:15px/1.5 Arial,sans-serif}
 body:where([data-view=proc]){font:15px/1.45 "Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
-body[data-view=proc] #apply,body[data-view=apply] #proc{display:none}
+body[data-view=proc] #apply,body[data-view=apply] #proc,body[data-view=home] #apply,body[data-view=home] #proc,body:not([data-view=home]) #home{display:none}
 [hidden]{display:none!important}
 textarea,input:not([type]):not([name*=email]):not(#q),input[type=text]:not(#q),input[type=tel]{text-transform:uppercase}::placeholder{text-transform:none}
 
@@ -87,9 +87,27 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
 .st-RECEIVED{background:#e3edff;color:#1b4fa3}.st-EVALUATION{background:#fff1cc;color:#8a5a00}.st-APPROVED{background:#d9f5e3;color:#13693a}
 .st-FOR-PROCESSING{background:#ece3ff;color:#5a2fa8}.st-CANCELLED{background:#eee;color:#555}.st-NOA-EXPIRED{background:#fde0e0;color:#a31523}
 #who{gap:10px}#who span{margin-right:auto}}@media print{body,body[data-view]{background:#fff!important}}</style>
+<style>@media screen{.docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
+.doc{border:1px solid #d5ddea;border-radius:12px;padding:8px;background:#fafcff;display:grid;gap:4px;align-content:start}
+.thumb{height:110px;border-radius:8px;background:#eaf0fa;display:grid;place-items:center;overflow:hidden;cursor:zoom-in;font-weight:700;color:#0b2a5b}
+.thumb img{width:100%;height:100%;object-fit:cover}.doc small{color:#5b6b85;overflow-wrap:anywhere}
+.doc .tools{margin:4px 0 0}.doc .btn{padding:7px 13px;text-decoration:none;font-size:.9rem}
+.miss{background:#fde8e8;color:#a31523;padding:8px 12px;border-radius:8px}.okk{background:#e3f6ea;color:#13693a;padding:8px 12px;border-radius:8px}
+#viewer{width:min(900px,96vw);height:90vh}#viewer[open]{display:flex;flex-direction:column}#vBody{flex:1;min-height:0;margin-top:8px}
+#vBody img{max-width:100%;max-height:100%;display:block;margin:auto}#vBody iframe{width:100%;height:100%;border:0}}</style>
+<style>@media screen{.choose{max-width:860px;margin:30px auto;padding:0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.pick{display:grid;gap:8px;background:#fff;border-radius:18px;padding:28px;text-decoration:none;color:#14233b;border-top:6px solid var(--gold);box-shadow:0 14px 34px #0b2a5b22;transition:transform .15s,box-shadow .15s}
+.pick:hover{transform:translateY(-3px);box-shadow:0 20px 44px #0b2a5b33}.pick:focus-visible{outline:3px solid var(--gold)}
+.pick i{font-style:normal;width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700}
+.pick b{font:700 1.3rem 'Source Serif 4',Georgia,serif;color:var(--navy)}.pick span{color:#4a5a73}.pick:nth-child(2){border-top-color:var(--red)}}</style>
 </head>
-<body data-view="apply">
-<script>document.body.dataset.view=location.hash==='#processor'?'proc':'apply'</script>
+<body data-view="home">
+<script>document.body.dataset.view=location.hash==='#processor'?'proc':location.hash==='#apply'?'apply':'home'</script>
+
+<!-- ===================== START SCREEN ===================== -->
+<div id="home"><div class="hero"><p>Department of Migrant Workers · OWWA Cordillera Administrative Region</p><h1>Education and Training Program</h1><p>Skills for Employment Scholarship (SESP) and Seafarers Upgrading Program (SUP)</p></div>
+<main class="choose"><a class="pick" href="#apply"><i>1</i><b>I am an applicant</b><span>Fill out the application form, attach your requirements and submit.</span></a>
+<a class="pick" href="#processor"><i>2</i><b>I am OWWA staff</b><span>Sign in to review applications, evaluate and print the NOA.</span></a></main></div>
 
 <!-- ===================== APPLICATION FORM ===================== -->
 <div id="apply">
@@ -97,12 +115,11 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
 <div class="box" id="upload"><h3>Upload requirements</h3><p>Photo or PDF, up to 2 MB each. Attach your 2x2 picture in the box on page 1.</p><div id="reqs"></div>
 <label><input type="checkbox" id="agree"> I certify the attestation on the form and consent to OWWA processing my information.</label>
 <p id="msg" role="alert"></p><button type="button" id="go">Submit application</button> <button type="button" onclick="print()">Print form</button></div></main>
-<p class="stafflink"><a href="#processor">Staff: SUP processor</a></p>
 </div>
 
 <!-- ===================== SUP PROCESSOR (open with #processor) ===================== -->
 <div id="proc">
-<header><a class="back" href="#">← Application form</a><div>OWWA Cordillera Administrative Region</div><h1>Seafarers Upgrading Program: processor</h1></header>
+<header><a class="back" href="#">← Home</a><div>OWWA Cordillera Administrative Region</div><h1>Seafarers Upgrading Program: processor</h1></header>
 <main>
 <section id="auth" hidden><div class="authcard">
  <div class="authbrand">OWWA RWO-CAR · STAFF</div>
@@ -130,6 +147,7 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
 <dialog id="dlg"><form method="dialog" id="edit"><h3>Evaluation record</h3><div class="grid" id="fields"></div><div id="docs"></div>
 <div class="tools"><button value="save">Save</button><button value="eval">Save and print evaluation</button><button value="noa">Save and print NOA</button><button value="cancel" formnovalidate>Close</button></div></form></dialog>
 <dialog id="staffDlg"><h3>Staff accounts</h3><div id="staffList"></div><div class="tools"><input id="sEmail" type="email" placeholder="Email"><input id="sPass" type="password" placeholder="Password (8+ characters)" autocomplete="new-password"><button type="button" id="sAdd">Add account</button><button type="button" id="sClose">Close</button></div><p id="sMsg" role="status"></p></dialog>
+<dialog id="viewer"><div class="tools"><b id="vTitle"></b><button type="button" id="vClose">Close</button></div><div id="vBody"></div></dialog>
 <div id="noa"></div>
 </div>
 
@@ -265,7 +283,7 @@ const PROV=['ABRA','APAYAO','BAGUIO','BENGUET','IFUGAO','KALINGA','MOUNTAIN PROV
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-let records={},apps=[],db,editing;
+let records={},apps=[],db,editing,docFiles={};
 
 const age=b=>{if(!b)return'';const a=new Date(b),n=new Date();return n.getFullYear()-a.getFullYear()-((n.getMonth()-a.getMonth()||n.getDate()-a.getDate())<0?1:0)};
 const state=r=>r.noaDate&&r.status==='APPROVED'&&(Date.now()-new Date(r.noaDate))/864e5>45?'NOA EXPIRED':r.status||'RECEIVED';
@@ -304,7 +322,16 @@ function open(id,r){
   return `<label>${l}${list?`<select name="${k}"><option></option>${list.map(o=>`<option ${r[k]===o?'selected':''}>${o}</option>`).join('')}</select>`
    :`<input name="${k}" type="${DATES.includes(k)?'date':k==='amount'?'number':'text'}" step="0.01" value="${esc(r[k])}">`}</label>`}).join('');
  const a=apps.find(x=>x.code===r.source);
- const showDocs=files=>{$('#docs').innerHTML=Object.keys(files||{}).length?'<p><b>Uploaded requirements</b></p>'+Object.entries(files).filter(([,f])=>/^data:(image\/|application\/pdf)/.test(f.data)).map(([k,f])=>`<p><a download="${esc(f.name)}" href="${esc(f.data)}">${esc(k)}: ${esc(f.name)}</a></p>`).join(''):''};
+ const NAMES={id:'2x2 picture',educ:'Highest educational attainment',relation:'Proof of relationship',cenomar:'CENOMAR',passport:'Passport of OWWA member',owwa:'Proof of OWWA contribution',brgy:'Barangay certificate of residency',fees:'Tuition fee assessment'};
+ const showDocs=files=>{
+  docFiles=Object.fromEntries(Object.entries(files||{}).filter(([,f])=>/^data:(image\/|application\/pdf)/.test(f.data)));
+  if(!a){$('#docs').innerHTML='';return}
+  const need=['id','educ','passport','owwa','brgy','fees',...(r.rel&&r.rel!=='SELF'?['relation']:[])];
+  const missing=need.filter(k=>!docFiles[k]).map(k=>NAMES[k]);
+  $('#docs').innerHTML='<h4>Requirements sent by the applicant</h4>'+
+   (missing.length?`<p class="miss">Not received: ${esc(missing.join(', '))}</p>`:'<p class="okk">All required documents received.</p>')+
+   '<div class="docgrid">'+Object.entries(docFiles).map(([k,f])=>`<div class="doc"><div class="thumb" data-view="${esc(k)}">${f.data.startsWith('data:image/')?`<img alt="" src="${esc(f.data)}">`:'<span>PDF</span>'}</div>
+    <b>${esc(NAMES[k]||k)}</b><small>${esc(f.name)}</small><div class="tools"><button type="button" data-view="${esc(k)}">View</button><a class="btn" download="${esc(f.name)}" href="${esc(f.data)}">Download</a></div></div>`).join('')+'</div>'};
  showDocs(a&&a.files);
  if(a&&a.uid&&db){$('#docs').innerHTML='<p>Loading uploaded requirements...</p>';
   db.ref(`sespFiles/${a.uid}/${a.code}`).once('value').then(x=>{if(editing.id===id)showDocs({...(a.files||{}),...(x.val()||{})})},()=>{$('#docs').innerHTML='<p>Could not load the uploads.</p>'})}
@@ -374,6 +401,13 @@ $('#dlg').addEventListener('close',async()=>{
 });
 $('#proc').addEventListener('click',e=>{const {id,app}=e.target.dataset;
  if(id)open(id,records[id]); if(app)open(key(),fromApp(apps.find(a=>a.code===app)))});
+$('#docs').addEventListener('click',async e=>{const k=e.target.closest('[data-view]')?.dataset.view,f=docFiles[k];if(!k||!f)return;
+ const blob=await (await fetch(f.data)).blob(),url=URL.createObjectURL(blob);
+ $('#vTitle').textContent=f.name;
+ $('#vBody').innerHTML=f.data.startsWith('data:image/')?`<img alt="" src="${url}">`:`<iframe title="${esc(f.name)}" src="${url}"></iframe>`;
+ $('#viewer').showModal()});
+$('#vClose').onclick=()=>$('#viewer').close();
+$('#viewer').addEventListener('close',()=>{$('#vBody').innerHTML=''});
 $('#add').onclick=()=>open(key(),{appId:nextId(),cat:'SB',status:'RECEIVED',received:iso(new Date())});
 $('#q').oninput=$('#filter').onchange=render;
 $('#filter').innerHTML='<option value="">All statuses</option>'+STATUS.map(s=>`<option>${s}</option>`).join('');
@@ -527,10 +561,12 @@ return boot;
 // ===================== VIEW SWITCH =====================
 (()=>{
  // #processor in the address opens the staff processor; anything else is the application form.
- const sheet=document.getElementById('pageApply'),TITLES={apply:'SESP / SUP Application Form',proc:'SUP Processor | OWWA-CAR'};
+ const sheet=document.getElementById('pageApply'),TITLES={home:'SESP / SUP | OWWA-CAR',apply:'SESP / SUP Application Form',proc:'SUP Processor | OWWA-CAR'};
  let current;
  function route(){
-  const v=location.hash==='#processor'?'proc':'apply',first=current===undefined;
+  const h=location.hash,first=current===undefined;
+  // Other hashes (such as #f and #upload on the form) are page anchors and keep the current view.
+  const v=h==='#processor'?'proc':h==='#apply'?'apply':(h===''||h==='#')?'home':(current||'home');
   if(v===current)return;
   current=v;
   document.body.dataset.view=v;
