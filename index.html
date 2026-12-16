@@ -172,6 +172,7 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
    <label>Email<input type="email" id="email" placeholder="name@example.com" autocomplete="username" required></label>
    <label>Password<span class="pw"><input type="password" id="pass" placeholder="At least 8 characters" autocomplete="current-password" required><button type="button" id="showPw" class="link">Show</button></span></label>
    <label id="p2row" hidden>Confirm password<input type="password" id="pass2" placeholder="Type the password again" autocomplete="new-password"></label>
+   <label id="pinrow" hidden>Processor PIN<input type="password" id="pin" autocomplete="off"></label>
    <button id="loginGo">Sign in</button>
   </form>
   <p id="authMsg" role="alert"></p>
@@ -181,8 +182,9 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
   <p class="foot">Processor and applicant accounts are separate.</p>
  </div></div>
 </section>
-<section id="pending" hidden><div class="authcard"><div class="authbrand">ACCOUNT CREATED</div><h2>Waiting for approval</h2><p id="pendText"></p>
- <div class="tools"><button type="button" id="recheck">Check again</button><button type="button" id="pendOut" class="link">Sign out</button></div></div></section>
+<section id="pending" hidden><div class="authcard"><h2>Enter processor PIN</h2><p id="pendText"></p>
+ <form id="pinForm"><label>Processor PIN<input type="password" id="pin2" autocomplete="off" required></label>
+ <div class="tools"><button>Continue</button><button type="button" id="pendOut" class="link">Sign out</button></div></form></div></section>
 <p id="pmsg" role="status"></p>
 <div id="app" hidden>
  <div id="who" class="tools"><span class="av" id="av"></span><span class="wt">Signed in as <b id="whoName"></b></span><button type="button" id="out">Sign out</button><button type="button" id="addStaff" hidden>Staff accounts</button></div>
@@ -504,7 +506,7 @@ let booted=false,signOut=()=>{};
 let authMode='in',cloud=false,hintUp='';
 const setMode=m=>{authMode=m;const up=m==='up';
  $('#switchMode').textContent=up?'I already have an account':'Create processor account';
- $('#p2row').hidden=!up;$('#pass2').required=up;$('#loginGo').textContent=up?'Create account':'Sign in';
+ $('#p2row').hidden=!up;$('#pass2').required=up;$('#pinrow').hidden=!(up&&cloud);$('#pin').required=up&&cloud;$('#loginGo').textContent=up?'Create account':'Sign in';
  $('#authTitle').textContent=up?'Create your staff account':'Processor sign-in';
  $('#authHint').textContent=up?hintUp:'Sign in with your staff email and password.';
  $('#pass').autocomplete=up?'new-password':'current-password';$('#reset').hidden=up||!cloud;msg('')};
@@ -513,7 +515,7 @@ $('#showPw').onclick=()=>{const p=$('#pass'),show=p.type==='password';p.type=sho
 const showApp=email=>{$('#auth').hidden=$('#pending').hidden=true;$('#app').hidden=false;$('#proc').classList.remove('authing');$('#whoName').textContent=email;$('#av').textContent=(email||'?')[0].toUpperCase();msg('')};
 const showLogin=setup=>{$('#app').hidden=$('#pending').hidden=true;$('#auth').hidden=false;$('#proc').classList.add('authing');setMode(setup?'up':'in')};
 const showPending=email=>{$('#app').hidden=$('#auth').hidden=true;$('#pending').hidden=false;$('#proc').classList.remove('authing');msg('');
- $('#pendText').textContent=`${email} was created. A processor must approve this account before you can see any applications. Ask them to open Approve staff, then press Check again.`};
+ $('#pendText').textContent=`${email} is not a processor account yet. Enter the processor PIN to continue.`};
 $('#out').onclick=()=>signOut();
 
 // ---- Firebase mode: shared logins managed in the Firebase console (Authentication > Users) ----
@@ -523,44 +525,40 @@ async function cloudMode(){
   await loadFirebase();
   if(!firebase.apps.some(x=>x.name==='processor'))firebase.initializeApp(firebaseConfig,'processor');
   const fb=firebase.app('processor'),auth=fb.auth();
-  cloud=true;hintUp='New accounts must be approved by an existing processor. The very first account is approved automatically.';
+  cloud=true;hintUp='You need the processor PIN to create a staff account.';
+  let newPin='';
   const ERR={'auth/email-already-in-use':'That email already has an account. Use Sign in.','auth/weak-password':'Use a stronger password (8 or more characters).','auth/invalid-email':'That email address is not valid.'};
   $('#login').onsubmit=async e=>{e.preventDefault();const em=$('#email').value.trim(),pw=$('#pass').value;
    try{
     if(authMode==='up'){
      if(pw.length<8){msg('Use a password of at least 8 characters.');return}
      if(pw!==$('#pass2').value){msg('The two passwords do not match.');return}
+     newPin=$('#pin').value.trim();
      await auth.createUserWithEmailAndPassword(em,pw);
     }else await auth.signInWithEmailAndPassword(em,pw);
-   }catch(err){msg(ERR[err.code]||(authMode==='up'?'Could not create the account.':'Sign-in failed. Check the email and password.'))}};
+   }catch(err){newPin='';msg(ERR[err.code]||(authMode==='up'?'Could not create the account.':'Sign-in failed. Check the email and password.'))}};
   $('#reset').onclick=()=>{const em=$('#email').value.trim();if(!em){msg('Type your email first, then press Forgot password.');return}
    auth.sendPasswordResetEmail(em).then(()=>msg('If that email has an account, a reset link was sent.'),()=>msg('Could not send the reset email.'))};
   signOut=()=>auth.signOut();$('#pendOut').onclick=signOut;
-  const listReq=async()=>{try{const v=(await db.ref('processorRequests').once('value')).val()||{};
-   $('#staffList').innerHTML=Object.entries(v).map(([uid,r])=>`<p>${esc(r.email)} <button type="button" data-ap="${esc(uid)}">Approve</button> <button type="button" data-rj="${esc(uid)}" class="link">Decline</button></p>`).join('')||'<p>No pending requests.</p>'}
-   catch{$('#staffList').innerHTML='<p>Could not load requests.</p>'}};
-  $('#addStaff').textContent='Approve staff';
-  $('#addStaff').onclick=()=>{$('#sEmail').hidden=$('#sPass').hidden=$('#sAdd').hidden=true;$('#sMsg').textContent='';$('#staffDlg').showModal();listReq()};
-  $('#sClose').onclick=()=>$('#staffDlg').close();
-  $('#staffList').onclick=async e=>{const ap=e.target.dataset.ap,rj=e.target.dataset.rj;if(!ap&&!rj)return;
-   try{if(ap)await db.ref('processors/'+ap).set(true);await db.ref('processorRequests/'+(ap||rj)).remove()}catch{$('#sMsg').textContent='Could not update that request.'}listReq()};
+  // The database rules check the PIN. The page never reads or stores the real one.
+  const usePin=async(uid,pin)=>{try{await db.ref('processorPins/'+uid).set(pin);await db.ref('processors/'+uid).set(true);return true}catch{return false}};
+  $('#pinForm').onsubmit=async e=>{e.preventDefault();const user=auth.currentUser;if(!user)return;
+   if(await usePin(user.uid,$('#pin2').value.trim()))handle(user);else msg('That PIN was not accepted.')};
   const handle=async user=>{
-   if(db){db.ref('supEvaluation').off();db.ref('sespApplications').off();db.ref('processorRequests').off()}
-   $('#pass').value=$('#pass2').value='';
-   if(!user){records={};apps=[];$('#addStaff').hidden=true;showLogin(false);return}
+   if(db){db.ref('supEvaluation').off();db.ref('sespApplications').off()}
+   $('#pass').value=$('#pass2').value=$('#pin').value=$('#pin2').value='';
+   if(!user){records={};apps=[];showLogin(false);return}
    db=fb.database();
    let ok=false;
    try{ok=(await db.ref('processors/'+user.uid).once('value')).val()===true}catch{}
-   if(!ok){try{await db.ref('processors/'+user.uid).set(true);ok=true}catch{}}   // allowed only for the very first account
-   if(!ok){try{await db.ref('processorRequests/'+user.uid).set({email:user.email,at:new Date().toISOString()})}catch{}
-    showPending(user.email);return}
-   showApp(user.email);$('#addStaff').hidden=false;
-   db.ref('processorRequests').on('value',q=>{const n=Object.keys(q.val()||{}).length;$('#addStaff').textContent=n?`Approve staff (${n})`:'Approve staff'},()=>{});
+   const pin=newPin;newPin='';
+   if(!ok&&pin)ok=await usePin(user.uid,pin);
+   if(!ok){showPending(user.email);if(pin)msg('That PIN was not accepted.');return}
+   showApp(user.email);
    const fail=()=>msg('This account does not have processor access.');
    db.ref('supEvaluation').on('value',s=>{records=s.val()||{};render()},fail);
    db.ref('sespApplications').on('value',s=>{apps=Object.values(s.val()||{}).flatMap(u=>Object.values(u)).filter(a=>a.data?.program.includes('SUP'));render()},fail);
   };
-  $('#recheck').onclick=()=>handle(auth.currentUser);
   auth.onAuthStateChanged(handle);
  }catch{msg('Could not connect. Check your internet connection and reload.')}
 }
