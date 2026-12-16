@@ -95,7 +95,7 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
 .miss{background:#fde8e8;color:#a31523;padding:8px 12px;border-radius:8px}.okk{background:#e3f6ea;color:#13693a;padding:8px 12px;border-radius:8px}
 #viewer{width:min(900px,96vw);height:90vh}#viewer[open]{display:flex;flex-direction:column}#vBody{flex:1;min-height:0;margin-top:8px}
 #vBody img{max-width:100%;max-height:100%;display:block;margin:auto}#vBody iframe{width:100%;height:100%;border:0}}</style>
-<style>@media screen{.choose{max-width:860px;margin:30px auto;padding:0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+<style>@media screen{.choose{max-width:960px;margin:30px auto;padding:0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 .pick{display:grid;gap:8px;background:#fff;border-radius:18px;padding:28px;text-decoration:none;color:#14233b;border-top:6px solid var(--gold);box-shadow:0 14px 34px #0b2a5b22;transition:transform .15s,box-shadow .15s}
 .pick:hover{transform:translateY(-3px);box-shadow:0 20px 44px #0b2a5b33}.pick:focus-visible{outline:3px solid var(--gold)}
 .pick i{font-style:normal;width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700}
@@ -138,12 +138,13 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
 @media (max-width:820px){#auth{grid-template-columns:1fr;min-height:0}.authside{padding:26px 22px;gap:18px}.astep{display:none}.pitch h2{font-size:1.6rem}.authcard{padding:26px 22px}}}</style>
 </head>
 <body data-view="home">
-<script>document.body.dataset.view=location.hash==='#processor'?'proc':location.hash==='#apply'?'apply':'home'</script>
+<script>document.body.dataset.view=location.hash.startsWith('#processor')?'proc':location.hash==='#apply'?'apply':'home'</script>
 
 <!-- ===================== START SCREEN ===================== -->
 <div id="home"><div class="hero"><p>Department of Migrant Workers · OWWA Cordillera Administrative Region</p><h1>Education and Training Program</h1><p>Skills for Employment Scholarship (SESP) and Seafarers Upgrading Program (SUP)</p></div>
 <main class="choose"><a class="pick" href="#apply"><i>1</i><b>I am an applicant</b><span>Fill out the application form, attach your requirements and submit.</span></a>
-<a class="pick" href="#processor"><i>2</i><b>I am OWWA staff</b><span>Sign in to review applications, evaluate and print the NOA.</span></a></main></div>
+<a class="pick" href="#processor-sesp"><i>2</i><b>SESP processor</b><span>Staff sign-in for SESP applications, evaluation and NOA.</span></a>
+<a class="pick" href="#processor-sup"><i>3</i><b>SUP processor</b><span>Staff sign-in for SUP applications, evaluation and NOA.</span></a></main></div>
 
 <!-- ===================== APPLICATION FORM ===================== -->
 <div id="apply">
@@ -157,13 +158,13 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
 
 <!-- ===================== SUP PROCESSOR (open with #processor) ===================== -->
 <div id="proc">
-<header><a class="back" href="#">← Home</a><div>OWWA Cordillera Administrative Region</div><h1>Seafarers Upgrading Program: processor</h1></header>
+<header><a class="back" href="#">← Home</a><div>OWWA Cordillera Administrative Region</div><h1 id="procTitle">Processor</h1></header>
 <main>
 <section id="auth" hidden>
  <aside class="authside">
   <div><a class="back" href="#">← Home</a>
    <div class="brand"><div class="logo">OWWA</div><div><b>Overseas Workers Welfare Administration</b><small>Department of Migrant Workers · Regional Office, Baguio City</small></div></div></div>
-  <div class="pitch"><h2>Evaluate applications and issue the Notice of Award.</h2><p>Review SESP and SUP applications, check the uploaded requirements, evaluate each scholar and print the NOA.</p></div>
+  <div class="pitch"><h2>Evaluate applications and issue the Notice of Award.</h2><p>Review applications, check the uploaded requirements, evaluate each scholar and print the NOA.</p></div>
   <ol class="astep"><li><i>1</i>Review the application</li><li><i>2</i>Verify the requirements</li><li><i>3</i>Print the Notice of Award</li></ol>
  </aside>
  <div class="authmain"><div class="authcard">
@@ -189,7 +190,7 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
 <div id="app" hidden>
  <div id="who" class="tools"><span class="av" id="av"></span><span class="wt">Signed in as <b id="whoName"></b></span><button type="button" id="out">Sign out</button><button type="button" id="addStaff" hidden>Staff accounts</button></div>
  <div id="inbox"></div>
- <h2>SUP evaluation</h2>
+ <h2 id="evalTitle">Evaluation</h2>
  <div class="tools"><input id="q" placeholder="Search name, ID or school"><select id="filter"></select>
   <button id="add">Add record</button><label class="btn">Import Excel<input id="imp" type="file" accept=".xlsx" hidden></label><button id="exp">Export Excel</button><button id="prn">Print evaluation list</button></div>
  <div id="counts" class="tools"></div>
@@ -280,6 +281,7 @@ for(const type of ['input','change'])root.addEventListener(type,e=>type==='chang
 addEventListener('beforeprint',()=>{if(document.body.dataset.view==='apply')fitAll()});
 const iso=s=>{const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''};
 let code;
+for(const [a,b] of [['sesp','sup'],['sup','sesp']])f.elements[a].addEventListener('change',e=>{if(e.target.checked)f.elements[b].checked=false});
 $('#go').onclick=async()=>{
  $('#msg').textContent='Checking...';
  try{await submitForm()}catch(err){console.error(err);$('#msg').textContent='Could not submit: '+err.message}
@@ -301,15 +303,16 @@ const submitForm=async()=>{
  fitAll();
  const d=Object.fromEntries(F.map(x=>[x[1],val(x[1])]));
  Object.assign(d,{rel,program:val('sup')?'(SUP)':'(SESP)',a_bday:iso(d.a_bday),ordate1:iso(d.ordate1),a_sex:val('a_male')?'Male':val('a_female')?'Female':'',base:val('sea')?'Sea based':'Land based'});
- code=code||'SESP-'+new Date().getFullYear()+'-'+rid();
+ const prog=val('sup')?'SUP':'SESP',root=prog.toLowerCase();
+ code=code&&code.startsWith(prog+'-')?code:prog+'-'+new Date().getFullYear()+'-'+rid();
  if(!firebaseConfig.apiKey){$('#msg').textContent='Demo mode: nothing was sent. You can still print the form.';return}
  $('#go').disabled=true;$('#msg').textContent='Submitting';
  try{
   await loadFirebase();
   if(!firebase.apps.some(x=>x.name==='[DEFAULT]'))firebase.initializeApp(firebaseConfig);
   const {user}=await firebase.auth().signInAnonymously();
-  const ref=firebase.database().ref(`sespApplications/${user.uid}/${code}`);
-  const fileRef=firebase.database().ref(`sespFiles/${user.uid}/${code}`);
+  const ref=firebase.database().ref(`${root}Applications/${user.uid}/${code}`);
+  const fileRef=firebase.database().ref(`${root}Files/${user.uid}/${code}`);
   for(const [k,v] of Object.entries(files))await fileRef.child(k).set(v);
   await ref.update({code,uid:user.uid,status:'Submitted',submittedAt:new Date().toISOString(),data:d});
   $('#msg').textContent=`Application submitted. Reference code: ${code}. Print the form, sign it and bring it to OWWA.`;
@@ -337,7 +340,8 @@ const PROV=['ABRA','APAYAO','BAGUIO','BENGUET','IFUGAO','KALINGA','MOUNTAIN PROV
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-let records={},apps=[],db,editing,docFiles={};
+let records={},apps=[],db,editing,docFiles={},PRG='SUP';
+const FULL={SUP:'Seafarers Upgrading Program',SESP:'Skills for Employment Scholarship Program'};
 
 const age=b=>{if(!b)return'';const a=new Date(b),n=new Date();return n.getFullYear()-a.getFullYear()-((n.getMonth()-a.getMonth()||n.getDate()-a.getDate())<0?1:0)};
 const state=r=>r.noaDate&&r.status==='APPROVED'&&(Date.now()-new Date(r.noaDate))/864e5>45?'NOA EXPIRED':r.status||'RECEIVED';
@@ -347,7 +351,7 @@ const key=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 async function save(id,r){
  r=JSON.parse(JSON.stringify(r)); // Firebase refuses undefined values
- if(db) await db.ref('supEvaluation/'+id).set(r); else localStorage.setItem('supRecords',JSON.stringify({...records,[id]:r}));
+ if(db) await db.ref(PRG.toLowerCase()+'Evaluation/'+id).set(r); else localStorage.setItem(PRG.toLowerCase()+'Records',JSON.stringify({...records,[id]:r}));
  records[id]=r; render();
 }
 function render(){
@@ -388,18 +392,18 @@ function open(id,r){
     <b>${esc(NAMES[k]||k)}</b><small>${esc(f.name)}</small><div class="tools"><button type="button" data-view="${esc(k)}">View</button><a class="btn" download="${esc(f.name)}" href="${esc(f.data)}">Download</a></div></div>`).join('')+'</div>'};
  showDocs(a&&a.files);
  if(a&&a.uid&&db){$('#docs').innerHTML='<p>Loading uploaded requirements...</p>';
-  db.ref(`sespFiles/${a.uid}/${a.code}`).once('value').then(x=>{if(editing.id===id)showDocs({...(a.files||{}),...(x.val()||{})})},()=>{$('#docs').innerHTML='<p>Could not load the uploads.</p>'})}
+  db.ref(`${a.root}Files/${a.uid}/${a.code}`).once('value').then(x=>{if(editing.id===id)showDocs({...(a.files||{}),...(x.val()||{})})},()=>{$('#docs').innerHTML='<p>Could not load the uploads.</p>'})}
  $('#dlg').showModal();
 }
 function printEval(r){
  const X=c=>c?'[ X ]':'[&nbsp;&nbsp;&nbsp;]',rel=(r.rel||'').toUpperCase(),self=rel==='SELF';
  const child=['SON','DAUGHTER'].includes(rel),sib=rel==='SIBLING',sp=rel==='SPOUSE';
- const eligible=r.eligible!=='NOT ELIGIBLE',withPrev=r.prevSup==='WITH PREVIOUS SUP AVAILMENT';
+ const eligible=r.eligible!=='NOT ELIGIBLE',withPrev=r.prevSup===`WITH PREVIOUS ${PRG} AVAILMENT`;
  const dmy=d=>d?d.split('-').reverse().join('/'):'',money=Number(r.amount)?Number(r.amount).toLocaleString('en-PH',{minimumFractionDigits:2}):'';
  const row=(l,v)=>`<div class="r"><b>${l}</b><span>${esc(v)}</span></div>`;
  const ck=(c,t,pad)=>`<div class="ck" style="padding-left:${pad||0}px"><i>${X(c)}</i><span>${t}</span></div>`;
- const intro=self?`Applicant is the OFW who wants to acquire skills on <b>${esc(r.course)}</b> for skills upgrading. He is scheduled to go back on board after his training.`
-  :`Applicant is the ${esc(rel.toLowerCase())} of OFW <b>${esc(r.ofw)}</b> who wants to acquire skills on <b>${esc(r.course)}</b> for skills upgrading.`;
+ const intro=self?`Applicant is the OFW who wants to acquire skills on <b>${esc(r.course)}</b> ${PRG==='SUP'?'for skills upgrading. He is scheduled to go back on board after his training.':'under SESP.'}`
+  :`Applicant is the ${esc(rel.toLowerCase())} of OFW <b>${esc(r.ofw)}</b> who wants to acquire skills on <b>${esc(r.course)}</b> ${PRG==='SUP'?'for skills upgrading':'under SESP'}.`;
  $('#noa').innerHTML=`<style>@page{size:612pt 936pt;margin:12mm 10mm}
  #noa .ef{font:9pt/1.35 Arial,sans-serif;border:1px solid #000;color:#000}#noa .ef .t{text-align:center;padding:1px;border-bottom:1px solid #000}
  #noa .ef .two{display:grid;grid-template-columns:46% 54%}#noa .ef .two>div{padding:5px 8px}#noa .ef .two>div+div{border-left:1px solid #000}
@@ -422,21 +426,21 @@ function printEval(r){
   ${ck(1,'Latest Residence Certificate')}<div style="padding-left:48px">Pre-qualification and admission report issued by the training center.</div></div>
  <div class="sec"><b>A.2 OTHER/ALTERNATIVE REQUIREMENTS:</b></div>
  <div class="sec"><b>B. EVALUATION REPORT</b><p>${intro}</p>${ck(eligible,'Eligible (Rank among Eligible Applicant)')}${ck(!eligible,'Not Eligible')}
-  <p style="margin:10px 0 2px">E.T.U. online verification</p>${ck(!withPrev,'without previous SUP availment',16)}${ck(withPrev,'with previous SUP availment',16)}</div>
+  <p style="margin:10px 0 2px">E.T.U. online verification</p>${ck(!withPrev,`without previous ${PRG} availment`,16)}${ck(withPrev,`with previous ${PRG} availment`,16)}</div>
  <div class="two" style="border-top:1px solid #000;min-height:150px"><div class="sig">EVALUATED BY:<br><br><br><b>${ETU}</b><br>ETU FOCAL</div>
   <div>Recommending Approval:<div class="sig"><b>${OWWO}</b><br>OWWO IV</div><br>Approved by:<div class="sig"><b>${DIRECTOR}</b><br>REGIONAL DIRECTOR</div></div></div></div>`;
  print();
 }
 function printNOA(r){
- const month=r.appId.split(' ')[1]||'',ref=`SUP CAR ${month} ${r.appId.split(' ')[0]} ${r.appId.split(' ').pop()}`;
+ const month=r.appId.split(' ')[1]||'',ref=`${PRG} CAR ${month} ${r.appId.split(' ')[0]} ${r.appId.split(' ').pop()}`;
  const money='Php '+Number(r.amount).toLocaleString('en-PH',{minimumFractionDigits:2});
  const rows=[['COURSE',r.course],['DURATION',r.duration],['TUITION FEE',money],['EFFECTIVITY','Valid until 45 days from issuance of NOA'],['SCHOOL',r.school],['SCH. ADDRESS',r.schoolAddr]];
  $('#noa').innerHTML=`<div class="c">Department of Migrant Workers<br><b>OVERSEAS WORKERS WELFARE ADMINISTRATION</b><br>OWWA EDUCATION &amp; TRAINING PROGRAMS</div><h3>Notice of Award</h3>
  <p>Referral Number: <b>${esc(ref)}</b><br>Date: ${esc(r.noaDate)}</p><p class="c">is hereby granted to</p><h3>${esc(r.name)}</h3><p class="c">(Name)<br><br><b>${esc(r.address)}</b><br>(Address)</p>
- <p>For having been qualified under the OWWA <b>Seafarer’s Upgrading Program (SUP)</b>.</p><table>${rows.map(([a,b])=>`<tr><td>${a}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</table>
+ <p>For having been qualified under the OWWA <b>${FULL[PRG]} (${PRG})</b>.</p><table>${rows.map(([a,b])=>`<tr><td>${a}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</table>
  <p><b>OWWA shall pay the tuition fee directly to the school upon submission of the following:</b></p><ol><li>Statement of Account</li><li>Enrollment Confirmation Slip (see form below / cut and return)</li><li>Certificate of Completion (original and certified true copy)</li><li>Photocopy of Notice of Award</li></ol>
  <p>Only the original copy of this scholarship voucher with the enfaced signature of the Regional Director is valid.</p><p class="c"><br><b>${DIRECTOR}</b><br>REGIONAL DIRECTOR</p><p>Date: ____________</p>
- <div class="cut"><h3>ENROLMENT CONFIRMATION SLIP</h3><p>TO: <b>OWWA RWO-CAR</b></p><p>This is to confirm enrolment of Mr./Ms. <b>${esc(r.name)}</b> with Referral No. <b>${esc(ref)}</b> dated ${esc(r.noaDate)} in ${esc(r.course)} (course) at ${esc(r.school)} (school). This ____ day of ________ (month), 20__ the amount of <b>${esc(money)}</b> representing payment for the scholar’s tuition fee shall be billed to OWWA under the <b>Seafarer’s Upgrading Program (SUP)</b>.</p><p><br>___________________________<br>Registrar<br>(Signature over printed name)</p></div>`;
+ <div class="cut"><h3>ENROLMENT CONFIRMATION SLIP</h3><p>TO: <b>OWWA RWO-CAR</b></p><p>This is to confirm enrolment of Mr./Ms. <b>${esc(r.name)}</b> with Referral No. <b>${esc(ref)}</b> dated ${esc(r.noaDate)} in ${esc(r.course)} (course) at ${esc(r.school)} (school). This ____ day of ________ (month), 20__ the amount of <b>${esc(money)}</b> representing payment for the scholar’s tuition fee shall be billed to OWWA under the <b>${FULL[PRG]} (${PRG})</b>.</p><p><br>___________________________<br>Registrar<br>(Signature over printed name)</p></div>`;
  print();
 }
 $('#dlg').addEventListener('close',async()=>{
@@ -472,7 +476,7 @@ $('#imp').onchange=async e=>{
  try{
   await needXLSX();
   const wb=XLSX.read(await e.target.files[0].arrayBuffer(),{cellDates:true});
-  const rows=XLSX.utils.sheet_to_json(wb.Sheets.SUP||wb.Sheets[wb.SheetNames[0]],{header:1,range:'A1:W2000',raw:true});
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[PRG]||wb.Sheets[wb.SheetNames[0]],{header:1,range:'A1:W2000',raw:true});
   let n=0;
   for(const row of rows){
    if(!/^\d{4} [A-Z]+ \d+/.test(row[2]||''))continue;
@@ -489,7 +493,7 @@ $('#prn').onclick=()=>{
  const rows=Object.values(records).sort((a,b)=>(a.appId||'').split(' ').pop()-(b.appId||'').split(' ').pop());
  const cell=(r,k)=>k==='age'?age(r.bday):k==='status'?state(r):r[k];
  $('#noa').innerHTML=`<style>@page{size:13in 8.5in;margin:6mm}#noa .ev{width:100%;table-layout:fixed;border-collapse:collapse;font-size:5.5pt}#noa .ev th,#noa .ev td{border:1px solid #000;padding:1px;overflow-wrap:anywhere;white-space:normal}</style>
- <h3>SUP APPLICANTS</h3><p>Name of Program: SEAFARERS UPGRADING PROGRAM (SUP)</p><table class="ev"><thead><tr><th>NO.</th>${COLS.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${COLS.map(([k])=>`<td>${esc(cell(r,k))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ <h3>${PRG} APPLICANTS</h3><p>Name of Program: ${FULL[PRG].toUpperCase()} (${PRG})</p><table class="ev"><thead><tr><th>NO.</th>${COLS.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${COLS.map(([k])=>`<td>${esc(cell(r,k))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  print();
 };
 $('#exp').onclick=async()=>{
@@ -497,8 +501,8 @@ $('#exp').onclick=async()=>{
  const head=['NO.',...COLS.map(c=>c[1])];
  const body=Object.values(records).map((r,i)=>[i+1,...COLS.map(([k])=>k==='age'?age(r.bday):k==='status'?state(r):k==='amount'&&r[k]?+r[k]:r[k]||'')]);
  const wb=XLSX.utils.book_new();
- XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['SUP APPLICANTS'],['Name of Program: SEAFARERS UPGRADING PROGRAM (SUP)'],[],head,...body]),'SUP');
- XLSX.writeFile(wb,'SUP_EVALUATION.xlsx');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([[PRG+' APPLICANTS'],[`Name of Program: ${FULL[PRG].toUpperCase()} (${PRG})`],[],head,...body]),PRG);
+ XLSX.writeFile(wb,PRG+'_EVALUATION.xlsx');
 };
 
 const msg=t=>{$('#pmsg').textContent=t;$('#authMsg').textContent=t};
@@ -545,7 +549,7 @@ async function cloudMode(){
   $('#pinForm').onsubmit=async e=>{e.preventDefault();const user=auth.currentUser;if(!user)return;
    if(await usePin(user.uid,$('#pin2').value.trim()))handle(user);else msg('That PIN was not accepted.')};
   const handle=async user=>{
-   if(db){db.ref('supEvaluation').off();db.ref('sespApplications').off()}
+   if(db){for(const n of ['Evaluation','Applications'])db.ref(PRG.toLowerCase()+n).off();db.ref('sespApplications').off()}
    $('#pass').value=$('#pass2').value=$('#pin').value=$('#pin2').value='';
    if(!user){records={};apps=[];showLogin(false);return}
    db=fb.database();
@@ -556,8 +560,12 @@ async function cloudMode(){
    if(!ok){showPending(user.email);if(pin)msg('That PIN was not accepted.');return}
    showApp(user.email);
    const fail=()=>msg('This account does not have processor access.');
-   db.ref('supEvaluation').on('value',s=>{records=s.val()||{};render()},fail);
-   db.ref('sespApplications').on('value',s=>{apps=Object.values(s.val()||{}).flatMap(u=>Object.values(u)).filter(a=>a.data?.program.includes('SUP'));render()},fail);
+   db.ref(PRG.toLowerCase()+'Evaluation').on('value',q=>{records=q.val()||{};render()},fail);
+   // SUP also reads sespApplications, where SUP applications were saved before the split.
+   const found={};
+   for(const root of PRG==='SUP'?['sup','sesp']:['sesp'])db.ref(root+'Applications').on('value',q=>{
+    found[root]=Object.values(q.val()||{}).flatMap(u=>Object.values(u)).filter(x=>x.data?.program.includes(`(${PRG})`)).map(x=>({...x,root}));
+    apps=Object.values(found).flat();render()},fail);
   };
   auth.onAuthStateChanged(handle);
  }catch{msg('Could not connect. Check your internet connection and reload.')}
@@ -573,7 +581,7 @@ function localMode(){
  hintUp='Local mode: accounts are stored in this browser only.';
  const NOTE='Local mode: accounts and records stay in this browser only. Add the Firebase config for shared logins.';
  let me='';
- const enter=email=>{me=email;sessionStorage.setItem('supUser',email);try{records=JSON.parse(localStorage.getItem('supRecords'))||{}}catch{records={}}
+ const enter=email=>{me=email;sessionStorage.setItem('supUser',email);try{records=JSON.parse(localStorage.getItem(PRG.toLowerCase()+'Records'))||{}}catch{records={}}
   showApp(email);render();msg(NOTE)};
  signOut=()=>{me='';sessionStorage.removeItem('supUser');records={};$('#pass').value=$('#pass2').value='';showLogin(!Object.keys(staff()).length);msg('Signed out.')};
  $('#addStaff').hidden=false;
@@ -603,6 +611,10 @@ function localMode(){
 
 async function boot(){
  if(booted)return;booted=true;
+ PRG=location.hash==='#processor-sesp'?'SESP':'SUP';
+ $('#procTitle').textContent=`${FULL[PRG]}: processor`;$('#evalTitle').textContent=PRG+' evaluation';
+ EXTRA.find(x=>x[0]==='prevSup')[1]=`Previous ${PRG} availment`;
+ OPTS.prevSup=[`WITHOUT PREVIOUS ${PRG} AVAILMENT`,`WITH PREVIOUS ${PRG} AVAILMENT`];
  needXLSX().catch(()=>{});
  return firebaseConfig.apiKey?cloudMode():localMode();
 }
@@ -613,12 +625,14 @@ return boot;
 // ===================== VIEW SWITCH =====================
 (()=>{
  // #processor in the address opens the staff processor; anything else is the application form.
- const sheet=document.getElementById('pageApply'),TITLES={home:'SESP / SUP | OWWA-CAR',apply:'SESP / SUP Application Form',proc:'SUP Processor | OWWA-CAR'};
- let current;
+ const sheet=document.getElementById('pageApply'),TITLES={home:'SESP / SUP | OWWA-CAR',apply:'SESP / SUP Application Form',proc:'Processor | OWWA-CAR'};
+ let current,started;
  function route(){
   const h=location.hash,first=current===undefined;
   // Other hashes (such as #f and #upload on the form) are page anchors and keep the current view.
-  const v=h==='#processor'?'proc':h==='#apply'?'apply':(h===''||h==='#')?'home':(current||'home');
+  const v=h.startsWith('#processor')?'proc':h==='#apply'?'apply':(h===''||h==='#')?'home':(current||'home');
+  // Switching between the two processors reloads so their data never mixes.
+  if(h.startsWith('#processor')){const p=h==='#processor-sesp'?'SESP':'SUP';if(started&&started!==p){location.reload();return}started=p}
   if(v===current)return;
   current=v;
   document.body.dataset.view=v;
