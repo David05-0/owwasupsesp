@@ -86,7 +86,7 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
 .st{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:700}
 .st-RECEIVED{background:#e3edff;color:#1b4fa3}.st-EVALUATION{background:#fff1cc;color:#8a5a00}.st-APPROVED{background:#d9f5e3;color:#13693a}
 .st-FOR-PROCESSING{background:#ece3ff;color:#5a2fa8}.st-CANCELLED{background:#eee;color:#555}.st-NOA-EXPIRED{background:#fde0e0;color:#a31523}
-#who{gap:10px}#who span{margin-right:auto}}@media print{body,body[data-view]{background:#fff!important}}</style>
+#who{gap:10px;align-items:center}#who .wt{margin-right:auto}.av{width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700}}@media print{body,body[data-view]{background:#fff!important}}</style>
 <style>@media screen{.docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
 .doc{border:1px solid #d5ddea;border-radius:12px;padding:8px;background:#fafcff;display:grid;gap:4px;align-content:start}
 .thumb{height:110px;border-radius:8px;background:#eaf0fa;display:grid;place-items:center;overflow:hidden;cursor:zoom-in;font-weight:700;color:#0b2a5b}
@@ -111,6 +111,31 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
 #reqs label .st{justify-self:start}
 #msg:not(:empty){background:#fff;border-left:4px solid var(--gold);padding:10px 14px;border-radius:8px;margin:12px 0;box-shadow:0 3px 10px #0b2a5b14}}
 @media print{.top,.steps,.sec{display:none}}</style>
+<style>@media screen{
+#proc.authing header,#proc.authing #pmsg{display:none}
+#proc.authing main{max-width:none;padding:0}
+#auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh;padding:0;place-items:stretch}
+.authside{background:linear-gradient(160deg,#0b2a5b,#0e3470 62%,#3a1f55);color:#fff;padding:42px 56px;display:flex;flex-direction:column;justify-content:space-between;gap:36px}
+.authside .back{display:inline-block;color:#fff;opacity:.75;font-size:.85rem;margin-bottom:22px;text-decoration:none}.authside .back:hover{opacity:1;text-decoration:underline}
+.brand{display:flex;gap:14px;align-items:center}.brand b{font-size:.92rem}.brand small{display:block;opacity:.8;font-size:.78rem;margin-top:2px}
+.logo{flex:none;width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font:700 .68rem 'Public Sans',Arial,sans-serif;letter-spacing:.05em}
+.pitch h2{color:#fff;font-size:clamp(1.9rem,3.4vw,3rem);line-height:1.1;margin:0 0 16px}.pitch p{opacity:.85;max-width:36ch;margin:0;line-height:1.5}
+.astep{list-style:none;margin:0;padding:0;display:grid;gap:14px}.astep li{display:flex;gap:12px;align-items:center;font-weight:600}
+.astep i{font-style:normal;width:30px;height:30px;border-radius:50%;border:1px solid #fff8;display:grid;place-items:center;font-size:.8rem}
+.authmain{background:#f2f6fc;display:grid;place-items:center;padding:34px 20px}
+.authcard{border-top:0;border-radius:20px;padding:34px 36px;width:min(430px,100%)}
+.authcard h2{font-size:1.9rem;margin:0 0 8px}
+#auth form{gap:16px}#auth input{padding:13px 14px;border-radius:10px!important;background:#f5f8fd}
+.pw{position:relative;display:block}.pw input{padding-right:70px}
+#showPw{position:absolute;right:8px;top:0;bottom:0;margin:auto 0;height:max-content;padding:4px 10px;font-size:.82rem}#showPw:hover{transform:none}
+#loginGo{padding:14px;font-size:1rem}
+.or{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;color:#6b7a92;font-size:.8rem;margin:16px 0}.or:before,.or:after{content:"";border-top:1px solid #d5ddea}
+.ghost{width:100%;padding:13px;background:#fff!important;color:var(--navy)!important;border:1px solid #c5d0e2!important;box-shadow:none!important;border-radius:12px!important}
+.ghost:hover{background:#f2f6fc!important}
+#reset{display:block;margin:12px auto 0}
+.authcard .foot{text-align:center;font-size:.8rem;color:#6b7a92;margin:22px 0 0}
+#authMsg:not(:empty){background:#fff8e1;border-left:4px solid var(--gold);padding:10px 14px;border-radius:8px;margin:14px 0 0;color:#14233b}
+@media (max-width:820px){#auth{grid-template-columns:1fr;min-height:0}.authside{padding:26px 22px;gap:18px}.astep{display:none}.pitch h2{font-size:1.6rem}.authcard{padding:26px 22px}}}</style>
 </head>
 <body data-view="home">
 <script>document.body.dataset.view=location.hash==='#processor'?'proc':location.hash==='#apply'?'apply':'home'</script>
@@ -134,21 +159,33 @@ h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy)}
 <div id="proc">
 <header><a class="back" href="#">← Home</a><div>OWWA Cordillera Administrative Region</div><h1>Seafarers Upgrading Program: processor</h1></header>
 <main>
-<section id="auth" hidden><div class="authcard">
- <div class="authbrand">OWWA RWO-CAR · STAFF</div>
- <div class="tabs"><button type="button" data-mode="in" class="on">Sign in</button><button type="button" data-mode="up">Sign up</button></div>
- <h2 id="authTitle">Welcome back</h2><p id="authHint"></p>
- <form id="login">
-  <label>Email<input type="email" id="email" autocomplete="username" required></label>
-  <label>Password<input type="password" id="pass" autocomplete="current-password" required></label>
-  <label id="p2row" hidden>Confirm password<input type="password" id="pass2" autocomplete="new-password"></label>
-  <button id="loginGo">Sign in</button><button type="button" id="reset" class="link" hidden>Forgot password?</button>
- </form></div></section>
+<section id="auth" hidden>
+ <aside class="authside">
+  <div><a class="back" href="#">← Home</a>
+   <div class="brand"><div class="logo">OWWA</div><div><b>Overseas Workers Welfare Administration</b><small>Department of Migrant Workers · Regional Office, Baguio City</small></div></div></div>
+  <div class="pitch"><h2>Evaluate applications and issue the Notice of Award.</h2><p>Review SESP and SUP applications, check the uploaded requirements, evaluate each scholar and print the NOA.</p></div>
+  <ol class="astep"><li><i>1</i>Review the application</li><li><i>2</i>Verify the requirements</li><li><i>3</i>Print the Notice of Award</li></ol>
+ </aside>
+ <div class="authmain"><div class="authcard">
+  <h2 id="authTitle">Processor sign-in</h2><p id="authHint"></p>
+  <form id="login">
+   <label>Email<input type="email" id="email" placeholder="name@example.com" autocomplete="username" required></label>
+   <label>Password<span class="pw"><input type="password" id="pass" placeholder="At least 8 characters" autocomplete="current-password" required><button type="button" id="showPw" class="link">Show</button></span></label>
+   <label id="p2row" hidden>Confirm password<input type="password" id="pass2" placeholder="Type the password again" autocomplete="new-password"></label>
+   <button id="loginGo">Sign in</button>
+  </form>
+  <p id="authMsg" role="alert"></p>
+  <div class="or"><span>or</span></div>
+  <button type="button" id="switchMode" class="ghost">Create processor account</button>
+  <button type="button" id="reset" class="link" hidden>Forgot password?</button>
+  <p class="foot">Processor and applicant accounts are separate.</p>
+ </div></div>
+</section>
 <section id="pending" hidden><div class="authcard"><div class="authbrand">ACCOUNT CREATED</div><h2>Waiting for approval</h2><p id="pendText"></p>
  <div class="tools"><button type="button" id="recheck">Check again</button><button type="button" id="pendOut" class="link">Sign out</button></div></div></section>
 <p id="pmsg" role="status"></p>
 <div id="app" hidden>
- <div id="who" class="tools"><span>Signed in as <b id="whoName"></b></span><button type="button" id="out">Sign out</button><button type="button" id="addStaff" hidden>Staff accounts</button></div>
+ <div id="who" class="tools"><span class="av" id="av"></span><span class="wt">Signed in as <b id="whoName"></b></span><button type="button" id="out">Sign out</button><button type="button" id="addStaff" hidden>Staff accounts</button></div>
  <div id="inbox"></div>
  <h2>SUP evaluation</h2>
  <div class="tools"><input id="q" placeholder="Search name, ID or school"><select id="filter"></select>
@@ -179,7 +216,7 @@ const firebaseConfig = {
 
 // Automatic caps: shown while typing, saved when the field is left. Email, password and search stay as typed.
 const CAPS='textarea,input:not([type]),input[type=text],input[type=tel]';
-document.addEventListener('change',e=>{const t=e.target;if(t.matches(CAPS)&&!/email|^q$/.test(t.name||t.id))t.value=t.value.toUpperCase()},true);
+document.addEventListener('change',e=>{const t=e.target;if(t.matches(CAPS)&&!/email|^pass2?$|^sPass$|^q$/.test(t.name||t.id))t.value=t.value.toUpperCase()},true);
 
 // Shared loaders (used by both views, so Firebase is only ever loaded once)
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
@@ -462,19 +499,20 @@ $('#exp').onclick=async()=>{
  XLSX.writeFile(wb,'SUP_EVALUATION.xlsx');
 };
 
-const msg=t=>{$('#pmsg').textContent=t};
+const msg=t=>{$('#pmsg').textContent=t;$('#authMsg').textContent=t};
 let booted=false,signOut=()=>{};
 let authMode='in',cloud=false,hintUp='';
 const setMode=m=>{authMode=m;const up=m==='up';
- document.querySelectorAll('#auth .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+ $('#switchMode').textContent=up?'I already have an account':'Create processor account';
  $('#p2row').hidden=!up;$('#pass2').required=up;$('#loginGo').textContent=up?'Create account':'Sign in';
- $('#authTitle').textContent=up?'Create your staff account':'Welcome back';
+ $('#authTitle').textContent=up?'Create your staff account':'Processor sign-in';
  $('#authHint').textContent=up?hintUp:'Sign in with your staff email and password.';
  $('#pass').autocomplete=up?'new-password':'current-password';$('#reset').hidden=up||!cloud;msg('')};
-$('#auth .tabs').onclick=e=>{if(e.target.dataset.mode)setMode(e.target.dataset.mode)};
-const showApp=email=>{$('#auth').hidden=$('#pending').hidden=true;$('#app').hidden=false;$('#whoName').textContent=email;msg('')};
-const showLogin=setup=>{$('#app').hidden=$('#pending').hidden=true;$('#auth').hidden=false;setMode(setup?'up':'in')};
-const showPending=email=>{$('#app').hidden=$('#auth').hidden=true;$('#pending').hidden=false;msg('');
+$('#switchMode').onclick=()=>setMode(authMode==='up'?'in':'up');
+$('#showPw').onclick=()=>{const p=$('#pass'),show=p.type==='password';p.type=show?'text':'password';$('#showPw').textContent=show?'Hide':'Show'};
+const showApp=email=>{$('#auth').hidden=$('#pending').hidden=true;$('#app').hidden=false;$('#proc').classList.remove('authing');$('#whoName').textContent=email;$('#av').textContent=(email||'?')[0].toUpperCase();msg('')};
+const showLogin=setup=>{$('#app').hidden=$('#pending').hidden=true;$('#auth').hidden=false;$('#proc').classList.add('authing');setMode(setup?'up':'in')};
+const showPending=email=>{$('#app').hidden=$('#auth').hidden=true;$('#pending').hidden=false;$('#proc').classList.remove('authing');msg('');
  $('#pendText').textContent=`${email} was created. A processor must approve this account before you can see any applications. Ask them to open Approve staff, then press Check again.`};
 $('#out').onclick=()=>signOut();
 
@@ -507,7 +545,7 @@ async function cloudMode(){
   $('#staffList').onclick=async e=>{const ap=e.target.dataset.ap,rj=e.target.dataset.rj;if(!ap&&!rj)return;
    try{if(ap)await db.ref('processors/'+ap).set(true);await db.ref('processorRequests/'+(ap||rj)).remove()}catch{$('#sMsg').textContent='Could not update that request.'}listReq()};
   const handle=async user=>{
-   if(db){db.ref('supEvaluation').off();db.ref('sespApplications').off()}
+   if(db){db.ref('supEvaluation').off();db.ref('sespApplications').off();db.ref('processorRequests').off()}
    $('#pass').value=$('#pass2').value='';
    if(!user){records={};apps=[];$('#addStaff').hidden=true;showLogin(false);return}
    db=fb.database();
@@ -517,6 +555,7 @@ async function cloudMode(){
    if(!ok){try{await db.ref('processorRequests/'+user.uid).set({email:user.email,at:new Date().toISOString()})}catch{}
     showPending(user.email);return}
    showApp(user.email);$('#addStaff').hidden=false;
+   db.ref('processorRequests').on('value',q=>{const n=Object.keys(q.val()||{}).length;$('#addStaff').textContent=n?`Approve staff (${n})`:'Approve staff'},()=>{});
    const fail=()=>msg('This account does not have processor access.');
    db.ref('supEvaluation').on('value',s=>{records=s.val()||{};render()},fail);
    db.ref('sespApplications').on('value',s=>{apps=Object.values(s.val()||{}).flatMap(u=>Object.values(u)).filter(a=>a.data?.program.includes('SUP'));render()},fail);
